@@ -272,15 +272,25 @@ export function createStage(
   canvas.addEventListener('pointermove', onPointerMove);
   controls.addEventListener('start', () => (flight = null));
 
-  // ── 尺寸 ──
+  // ── 尺寸（同步重绘，避免 ResizeObserver 触发 setSize 后出现 1 帧白/黑闪屏） ──
+  let lastW = 0;
+  let lastH = 0;
+  let readyToPaint = false;
   const resize = () => {
     const { clientWidth: width, clientHeight: height } = container;
-    if (width === 0 || height === 0) return;
+    if (width === 0 || height === 0 || (width === lastW && height === lastH)) return;
+    lastW = width;
+    lastH = height;
     renderer.setSize(width, height, false);
     composer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     for (const material of lineMaterials) material.resolution.set(width, height);
+    if (readyToPaint) {
+      controls.update();
+      composer.render();
+      updatePins();
+    }
   };
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
@@ -358,6 +368,7 @@ export function createStage(
     frameCallbacks.forEach((callback) => callback(now, dt));
     composer.render();
     updatePins();
+    readyToPaint = true;
   };
 
   let running = false;

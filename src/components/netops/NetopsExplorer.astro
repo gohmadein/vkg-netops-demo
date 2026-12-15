@@ -366,15 +366,12 @@ const t = {
 </div>
 
 <style>
-  /* ── 三栏外置停靠工作区：左右对比栏完全在三维图外侧，绝不遮挡画面，且可独立收起/展开 ── */
+  /* ── 三栏外置停靠工作区：切换侧栏时仅触发一次 WebGL resize，由侧栏自身做平滑滑入动画，彻底消除闪屏 ── */
   .netops-workspace {
     display: grid;
     grid-template-columns: 0px minmax(0, 1fr) 0px;
     gap: 0;
     align-items: stretch;
-    transition:
-      grid-template-columns 0.32s var(--ease),
-      gap 0.32s var(--ease);
   }
 
   .netops-xp[data-left-open='true'][data-right-open='false'] .netops-workspace {
@@ -408,22 +405,27 @@ const t = {
     overflow: hidden;
     opacity: 0;
     pointer-events: none;
+    will-change: opacity, transform;
     transition:
-      opacity 0.24s var(--ease),
+      opacity 0.28s var(--ease),
+      transform 0.28s var(--ease),
       border-color 0.25s;
   }
 
   .dock-left {
     border-top: 2px solid color-mix(in srgb, #e24c58 78%, transparent);
+    transform: translateX(-14px);
   }
 
   .dock-right {
     border-top: 2px solid color-mix(in srgb, var(--accent) 82%, transparent);
+    transform: translateX(14px);
   }
 
   .netops-xp[data-left-open='true'] .dock-left,
   .netops-xp[data-right-open='true'] .dock-right {
     opacity: 1;
+    transform: translateX(0);
     pointer-events: auto;
   }
 
