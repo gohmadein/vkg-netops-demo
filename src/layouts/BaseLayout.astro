@@ -1,0 +1,296 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+import Icon from '../components/ui/Icon.astro';
+import Logo from '../components/ui/Logo.astro';
+import { LANG_NAMES, LANG_TAGS, langOf, switchTarget } from '../i18n';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const other = lang === 'zh' ? 'en' : 'zh';
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+const repoUrl = 'https://github.com/gohmadein/vkg-netops-demo';
+
+const t = {
+  zh: {
+    brand: 'VKG × 网络运维动态本体',
+    skip: '跳至正文',
+    nav: [
+      ['三维交互对比', '#stage'],
+      ['映射与本体', '#mapping-title'],
+      ['底层源数据', '#data-title'],
+      ['核心价值', '#points-title'],
+    ],
+    theme: '切换深色或浅色主题',
+    switchLabel: 'Switch to English',
+    shortLang: 'EN',
+    repoLabel: 'GitHub 仓库',
+    footerNote: '基于 VKG 动态本体 × Batfish 形式化仿真构建的双 Agent 网络运维演示。',
+    top: '返回顶部',
+  },
+  en: {
+    brand: 'VKG × NetOps Dynamic Ontology',
+    skip: 'Skip to content',
+    nav: [
+      ['3D Comparison', '#stage'],
+      ['Mappings & OWL', '#mapping-title'],
+      ['Source Data', '#data-title'],
+      ['Why Ontology', '#points-title'],
+    ],
+    theme: 'Toggle dark or light theme',
+    switchLabel: '切换到中文',
+    shortLang: '中',
+    repoLabel: 'GitHub repository',
+    footerNote:
+      'Interactive 3D Dual-Agent network operations demo powered by Dynamic Ontology (VKG) and Batfish.',
+    top: 'Back to top',
+  },
+}[lang];
+---
+
+<!doctype html>
+<html lang={LANG_TAGS[lang]} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={`${BASE}/favicon.svg`} type="image/svg+xml" />
+    <meta name="theme-color" content="#07080a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+
+    <script is:inline>
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.add('js');
+      })();
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">{t.skip}</a>
+
+    <header class="site-header" data-header>
+      <div class="container header-inner">
+        <a class="brand" href={switchTarget(lang)}>
+          <Logo size={28} />
+          <span>{t.brand}</span>
+        </a>
+
+        <nav class="nav" aria-label="Main">
+          {t.nav.map(([label, href]) => (
+            <a href={href}>{label}</a>
+          ))}
+        </nav>
+
+        <div class="actions">
+          <a
+            class="lang-switch"
+            href={switchTarget(other)}
+            hreflang={LANG_TAGS[other]}
+            lang={LANG_TAGS[other]}
+            aria-label={t.switchLabel}
+            title={LANG_NAMES[other]}
+          >
+            <Icon name="globe" size={16} />
+            <span>{t.shortLang}</span>
+          </a>
+          <button class="icon-button" type="button" data-theme-toggle aria-label={t.theme}>
+            <Icon name="sun" class="icon-sun" />
+            <Icon name="moon" class="icon-moon" />
+          </button>
+          <a
+            class="icon-button"
+            href={repoUrl}
+            target="_blank"
+            rel="noopener"
+            aria-label={t.repoLabel}
+          >
+            <Icon name="github" />
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>{t.footerNote}</p>
+        <div class="footer-links">
+          <a href={repoUrl} target="_blank" rel="noopener">GitHub</a>
+          <a class="to-top" href="#top">
+            {t.top} <Icon name="arrow-up" size={14} />
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 0.3s,
+      border-color 0.3s,
+      backdrop-filter 0.3s;
+  }
+
+  .site-header[data-scrolled] {
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    border-bottom-color: var(--line);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    height: var(--header-h);
+  }
+
+  .brand {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 650;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .nav {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav a {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    color: var(--muted);
+    white-space: nowrap;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .nav a:hover {
+    color: var(--ink);
+    background: var(--surface-2);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font: 500 13px var(--font-sans);
+    color: var(--muted);
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .lang-switch:hover {
+    color: var(--ink);
+    background: var(--surface-2);
+  }
+
+  .icon-button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: var(--muted);
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .icon-button:hover {
+    color: var(--ink);
+    background: var(--surface-2);
+  }
+
+  :global([data-theme='light']) .icon-moon,
+  :global([data-theme='dark']) .icon-sun {
+    display: none;
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding-block: 28px;
+    margin-top: 32px;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    font-size: 13px;
+    color: var(--faint);
+  }
+
+  .footer-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 820px) {
+    .nav {
+      display: none;
+    }
+  }
+</style>
