@@ -1,16 +1,24 @@
 type Init = (signal: AbortSignal) => void;
 
 /**
- * 在每次页面加载（含 ClientRouter 的站内跳转）后执行 init。
+ * 在页面加载完成时执行 init（兼容普通加载与 Astro ClientRouter 跳转）。
  * 传入的 signal 会在离开页面时中止，用于移除事件监听、停止动画循环。
  */
 export function onPageLoad(init: Init): void {
   let controller: AbortController | null = null;
-  document.addEventListener('astro:page-load', () => {
+  const run = () => {
     controller?.abort();
     controller = new AbortController();
     init(controller.signal);
-  });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run, { once: true });
+  } else {
+    run();
+  }
+
+  document.addEventListener('astro:page-load', run);
   document.addEventListener('astro:before-swap', () => {
     controller?.abort();
     controller = null;
